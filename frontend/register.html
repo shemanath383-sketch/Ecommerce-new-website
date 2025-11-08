@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register/Login - FreshCart</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box;}
+        body {font-family:Arial,sans-serif;background:#f8f8f8;line-height:1.6;display:flex;justify-content:center;align-items:center;min-height:100vh;}
+        .auth-container {background:#fff;border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,0.1);overflow:hidden;width:100%;max-width:450px;}
+        .auth-header {background:linear-gradient(135deg,#4CAF50,#45a049);color:#fff;padding:30px;text-align:center;}
+        .auth-header h1 {font-size:2.2rem;margin-bottom:10px;}
+        .auth-header p {opacity:0.9;font-size:1rem;}
+        .form-container {padding:30px;}
+        .form-group {margin-bottom:20px;}
+        .form-group label {display:block;margin-bottom:8px;font-weight:bold;color:#333;}
+        .form-group input {width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:15px;transition:border 0.3s;}
+        .form-group input:focus {outline:none;border-color:#4CAF50;}
+        .form-submit {width:100%;background:linear-gradient(135deg,#4CAF50,#45a049);color:#fff;border:none;padding:15px;border-radius:8px;font-size:16px;cursor:pointer;transition:all 0.3s;font-weight:bold;}
+        .form-submit:hover {transform:translateY(-2px);box-shadow:0 5px 15px rgba(76,175,80,0.3);}
+        .form-switch {text-align:center;margin-top:20px;padding-top:20px;border-top:1px solid #eee;}
+        .form-switch a {color:#4CAF50;text-decoration:none;font-weight:bold;}
+        .form-switch a:hover {text-decoration:underline;}
+        .back-home {text-align:center;margin-top:15px;}
+        .back-home a {color:#666;text-decoration:none;}
+        .back-home a:hover {color:#4CAF50;}
+        .alert {padding:12px;border-radius:8px;margin-bottom:20px;display:none;}
+        .alert-success {background:#d4edda;color:#155724;border:1px solid #c3e6cb;}
+        .alert-error {background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;}
+        #passwordError {color:#dc3545;display:none;font-size:0.85rem;margin-top:5px;}
+        .loading {display:none;text-align:center;padding:10px;}
+        .loading i {animation:spin 1s linear infinite;}
+        @keyframes spin {0% {transform:rotate(0deg);}100% {transform:rotate(360deg);}}
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>🌿 FreshCart</h1>
+            <p>Join our organic community</p>
+        </div>
+        
+        <div class="form-container">
+            <!-- Alert Messages -->
+            <div id="alert" class="alert" style="display: none;"></div>
+            
+            <!-- Register Form -->
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" name="first_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" name="last_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required minlength="3">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" required>
+                    <small id="passwordError" style="color: #dc3545; display: none;">Passwords do not match</small>
+                </div>
+                
+                <button type="submit" class="form-submit" id="registerSubmit">
+                    <span id="registerText">Create Account</span>
+                    <div id="registerLoading" class="loading" style="display: none;"><i class="fas fa-spinner"></i> Processing...</div>
+                </button>
+            </form>
+            
+            <!-- Login Form -->
+            <form id="loginForm" style="display: none;">
+                <div class="form-group">
+                    <label for="loginUsername">Username or Email</label>
+                    <input type="text" id="loginUsername" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" required>
+                </div>
+                
+                <button type="submit" class="form-submit" id="loginSubmit">
+                    <span id="loginText">Login</span>
+                    <div id="loginLoading" class="loading" style="display: none;"><i class="fas fa-spinner"></i> Processing...</div>
+                </button>
+            </form>
+            
+            <!-- Form Toggle -->
+            <div class="form-switch">
+                <span id="switchText">Already have an account?</span>
+                <a id="switchForm">Login here</a>
+            </div>
+            
+            <!-- Back to Home -->
+            <div class="back-home">
+                <a href="index.html">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/config.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('registerForm');
+            const loginForm = document.getElementById('loginForm');
+            const switchForm = document.getElementById('switchForm');
+            const switchText = document.getElementById('switchText');
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+            const passwordError = document.getElementById('passwordError');
+            const alertBox = document.getElementById('alert');
+
+            // Check if user is already logged in
+            function checkAuthStatus() {
+                const user = localStorage.getItem('user');
+                if (user) {
+                    window.location.href = 'index.html';
+                }
+            }
+            
+            checkAuthStatus();
+
+            // Password confirmation
+            function validatePassword() {
+                if (password.value !== confirmPassword.value) {
+                    passwordError.style.display = 'block';
+                    confirmPassword.setCustomValidity('Passwords do not match');
+                } else {
+                    passwordError.style.display = 'none';
+                    confirmPassword.setCustomValidity('');
+                }
+            }
+
+            confirmPassword.addEventListener('input', validatePassword);
+            password.addEventListener('input', validatePassword);
+
+            // Form toggle
+            switchForm.addEventListener('click', function(e) {
+                e.preventDefault();
+                const isRegisterVisible = registerForm.style.display !== 'none';
+                
+                if (isRegisterVisible) {
+                    registerForm.style.display = 'none';
+                    loginForm.style.display = 'block';
+                    switchText.textContent = "Don't have an account?";
+                    switchForm.textContent = "Register here";
+                } else {
+                    registerForm.style.display = 'block';
+                    loginForm.style.display = 'none';
+                    switchText.textContent = "Already have an account?";
+                    switchForm.textContent = "Login here";
+                }
+                
+                alertBox.style.display = 'none';
+            });
+
+            // Registration form submission
+            registerForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                if (password.value !== confirmPassword.value) {
+                    passwordError.style.display = 'block';
+                    return;
+                }
+
+                // Show loading
+                document.getElementById('registerText').style.display = 'none';
+                document.getElementById('registerLoading').style.display = 'block';
+                document.getElementById('registerSubmit').disabled = true;
+
+                try {
+                    const formData = new FormData(registerForm);
+                    const data = {
+                        first_name: formData.get('first_name').trim(),
+                        last_name: formData.get('last_name').trim(),
+                        username: formData.get('username').trim(),
+                        email: formData.get('email').trim(),
+                        password: formData.get('password')
+                    };
+
+                    const response = await fetch('http://localhost/ecommerce1_updated/backend/register.php?action=register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify(data)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        alertBox.textContent = result.message || 'Registration successful! Please login.';
+                        alertBox.className = 'alert alert-success';
+                        alertBox.style.display = 'block';
+                        
+                        setTimeout(() => {
+                            switchForm.click();
+                            registerForm.reset();
+                        }, 2000);
+                    } else {
+                        alertBox.textContent = result.message || 'Registration failed. Please try again.';
+                        alertBox.className = 'alert alert-error';
+                        alertBox.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Registration error:', error);
+                    alertBox.textContent = 'Registration failed. Please try again.';
+                    alertBox.className = 'alert alert-error';
+                    alertBox.style.display = 'block';
+                } finally {
+                    document.getElementById('registerText').style.display = 'inline';
+                    document.getElementById('registerLoading').style.display = 'none';
+                    document.getElementById('registerSubmit').disabled = false;
+                }
+            });
+
+            // Login form submission
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Show loading
+                document.getElementById('loginText').style.display = 'none';
+                document.getElementById('loginLoading').style.display = 'block';
+                document.getElementById('loginSubmit').disabled = true;
+
+                try {
+                    const formData = new FormData(loginForm);
+                    const data = {
+                        username: formData.get('username').trim(),
+                        password: formData.get('password')
+                    };
+
+                    const response = await fetch('http://localhost/ecommerce1_updated/backend/register.php?action=login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify(data)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        // Store user data in localStorage
+                        localStorage.setItem('user', JSON.stringify(result.user));
+                        localStorage.setItem('isLoggedIn', 'true');
+                        
+                        alertBox.textContent = result.message || 'Login successful! Redirecting...';
+                        alertBox.className = 'alert alert-success';
+                        alertBox.style.display = 'block';
+                        
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 1000);
+                    } else {
+                        alertBox.textContent = result.message || 'Login failed. Please check your credentials.';
+                        alertBox.className = 'alert alert-error';
+                        alertBox.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    alertBox.textContent = 'Login failed. Please try again.';
+                    alertBox.className = 'alert alert-error';
+                    alertBox.style.display = 'block';
+                } finally {
+                    document.getElementById('loginText').style.display = 'inline';
+                    document.getElementById('loginLoading').style.display = 'none';
+                    document.getElementById('loginSubmit').disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

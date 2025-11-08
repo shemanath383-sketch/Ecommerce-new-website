@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Checkout – FreshCart</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:Arial,sans-serif;background:#f8f8f8;line-height:1.6;}
+    header{background:linear-gradient(135deg,#4CAF50,#45a049);padding:1rem;position:sticky;top:0;z-index:1000;}
+    .header-container{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;}
+    .logo{font-size:2rem;color:#fff;font-weight:bold;text-shadow:2px2px4px rgba(0,0,0,0.3);}
+    .auth-section{display:flex;align-items:center;gap:15px;}
+    .user-menu{display:none;align-items:center;gap:15px;color:white;}
+    .user-name{display:flex;align-items:center;gap:5px;}
+    .logout-link{color:white;text-decoration:none;padding:8px 15px;border-radius:20px;transition:background 0.3s;border:1px solid rgba(255,255,255,0.3);}
+    .logout-link:hover{background:rgba(255,255,255,0.2);}
+    .auth-link{color:white;text-decoration:none;padding:8px 15px;border-radius:20px;transition:background 0.3s;border:1px solid rgba(255,255,255,0.3);}
+    .auth-link:hover{background:rgba(255,255,255,0.2);}
+    .cart-icon{color:#fff;font-size:1.5rem;position:relative;text-decoration:none;}
+    .cart-count{position:absolute;top:-8px;right:-8px;background:#ff4757;color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;}
+    nav{background:#fff;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+    nav ul{max-width:1200px;margin:auto;display:flex;list-style:none;flex-wrap:wrap;}
+    nav li{flex:1;text-align:center;}
+    nav a{display:block;padding:15px;text-decoration:none;color:#333;font-weight:500;transition:all .3s;border-bottom:3px solid transparent;}
+    nav a:hover{background:#f0f0f0;border-bottom-color:#4CAF50;}
+    
+    .checkout-container {max-width:1200px;margin:40px auto;display:grid;grid-template-columns:1fr 400px;gap:30px;padding:0 20px;}
+    .order-summary{background:#fff;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1);padding:30px;}
+    .order-form{background:#fff;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1);padding:30px;}
+    
+    .order-header{background:linear-gradient(135deg,#4CAF50,#45a049);color:#fff;padding:20px;border-radius:8px;margin-bottom:20px;}
+    .order-header h1{font-size:1.8rem;}
+    
+    .cart-items{margin-bottom:20px;}
+    .cart-item{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #eee;}
+    .cart-item:last-child{border-bottom:none;}
+    .item-info{display:flex;align-items:center;gap:15px;flex:1;}
+    .item-info img{width:60px;height:60px;object-fit:cover;border-radius:8px;}
+    .item-details{flex:1;}
+    .item-details h3{margin:0 0 5px 0;font-size:1.1rem;}
+    .item-price{color:#4CAF50;font-weight:bold;}
+    .quantity-controls{display:flex;align-items:center;gap:8px;margin:5px 0;}
+    .quantity-btn{background:#f8f8f8;border:1px solid #ddd;width:28px;height:28px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;}
+    .quantity-btn:hover{background:#e9e9e9;}
+    .quantity-btn:disabled{background:#f5f5f5;cursor:not-allowed;color:#999;}
+    .stock-warning{color:#dc3545;font-size:0.8rem;margin-top:3px;}
+    
+    .item-total{font-weight:bold;color:#4CAF50;min-width:80px;text-align:right;}
+    
+    .order-total{border-top:2px solid #eee;padding-top:15px;margin-top:15px;}
+    .total-row{display:flex;justify-content:space-between;margin:10px 0;}
+    .final-total{font-size:1.3rem;font-weight:bold;color:#4CAF50;}
+    
+    .form-group{margin-bottom:20px;}
+    .form-group label{display:block;margin-bottom:8px;font-weight:bold;color:#333;}
+    .form-group input,.form-group textarea,.form-group select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:15px;}
+    .form-group input:focus,.form-group textarea:focus,.form-group select:focus{outline:none;border-color:#4CAF50;}
+    
+    .payment-methods{margin:20px 0;}
+    .payment-option{display:flex;align-items:center;gap:10px;margin:10px 0;padding:15px;border:1px solid #ddd;border-radius:8px;cursor:pointer;transition:all 0.3s;}
+    .payment-option:hover{border-color:#4CAF50;}
+    .payment-option.selected{border-color:#4CAF50;background:#f8fff8;}
+    
+    .submit-btn{background:linear-gradient(135deg,#4CAF50,#45a049);color:#fff;border:none;padding:15px 30px;border-radius:8px;font-size:16px;cursor:pointer;transition:all .3s;width:100%;font-weight:bold;}
+    .submit-btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(76,175,80,0.3);}
+    .submit-btn:disabled{background:#ccc;cursor:not-allowed;transform:none;}
+    
+    .alert{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:8px;z-index:9999;max-width:500px;display:none;}
+    .alert-success{background:#d4edda;color:#155724;border:1px solid #c3e6cb;}
+    .alert-error{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;}
+    
+    .empty-cart{text-align:center;padding:40px;color:#666;}
+    .empty-cart i{font-size:3rem;color:#ddd;margin-bottom:20px;}
+    
+    .loading{text-align:center;padding:20px;color:#666;}
+    .loading i{font-size:2rem;margin-bottom:10px;animation:spin 1s linear infinite;}
+    @keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+    
+    @media(max-width:768px){
+      .checkout-container{grid-template-columns:1fr;}
+      nav ul{flex-direction:column;}
+      .item-info{flex-direction:column;align-items:flex-start;}
+      .item-total{text-align:left;margin-top:10px;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo">🌿 FreshCart</div>
+      <div class="auth-section">
+        <div id="user-menu" class="user-menu" style="display: none;">
+          <span id="user-name" style="color:white;"></span>
+          <a href="#" id="logout-link" class="logout-link">Logout</a>
+        </div>
+        <a href="register.html" id="auth-link" class="auth-link"><i class="fas fa-user"></i> Login/Register</a>
+        <a href="cart.html" class="cart-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cart-count">0</span></a>
+      </div>
+    </div>
+  </header>
+  <nav>
+    <ul>
+      <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+      <li><a href="products.html"><i class="fas fa-th"></i> Products</a></li>
+      <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+      <li><a href="order.html"><i class="fas fa-credit-card"></i> Checkout</a></li>
+    </ul>
+  </nav>
+
+  <div id="alert" class="alert" style="display: none;"></div>
+
+  <div class="checkout-container">
+    <div class="order-summary">
+      <div class="order-header"><h1>Order Summary</h1></div>
+      
+      <div id="order-loading" class="loading" style="display:none;"><i class="fas fa-spinner"></i><p>Loading your order...</p></div>
+      
+      <div id="cart-items-container" class="cart-items"></div>
+      
+      <div id="order-total" class="order-total" style="display:none;">
+        <div class="total-row"><span>Subtotal:</span><span id="subtotal">₹0.00</span></div>
+        <div class="total-row"><span>Shipping:</span><span id="shipping">₹50.00</span></div>
+        <div class="total-row"><span>Tax (5%):</span><span id="tax">₹0.00</span></div>
+        <div class="total-row final-total"><span>Total:</span><span id="total">₹0.00</span></div>
+      </div>
+    </div>
+
+    <div class="order-form">
+      <div class="order-header"><h1>Shipping Information</h1></div>
+      
+      <form id="orderForm">
+        <div class="form-group"><label for="fullname">Full Name *</label><input type="text" id="fullname" name="fullname" required></div>
+        <div class="form-group"><label for="email">Email Address *</label><input type="email" id="email" name="email" required></div>
+        <div class="form-group"><label for="phone">Phone Number *</label><input type="text" id="phone" name="phone" required></div>
+        <div class="form-group"><label for="address">Shipping Address *</label><textarea id="address" name="address" rows="3" required></textarea></div>
+        <div class="form-group"><label for="city">City *</label><input type="text" id="city" name="city" required></div>
+        <div class="form-group"><label for="pincode">PIN Code *</label><input type="text" id="pincode" name="pincode" required></div>
+        
+        <div class="payment-methods">
+          <h3>Payment Method</h3>
+          <div class="payment-option selected" onclick="selectPayment('cod')"><input type="radio" name="payment" value="cod" checked><label>Cash on Delivery</label></div>
+          <div class="payment-option" onclick="selectPayment('card')"><input type="radio" name="payment" value="card"><label>Credit/Debit Card</label></div>
+          <div class="payment-option" onclick="selectPayment('upi')"><input type="radio" name="payment" value="upi"><label>UPI Payment</label></div>
+        </div>
+        
+        <div class="form-group"><label for="notes">Order Notes (Optional)</label><textarea id="notes" name="notes" rows="3" placeholder="Any special instructions..."></textarea></div>
+        
+        <button type="submit" class="submit-btn" id="submitOrder"><i class="fas fa-lock"></i> Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script>
+    let currentCartItems = [];
+    let productStockData = {};
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeOrderPage();
+    });
+
+    function initializeOrderPage() {
+      checkAuthStatus();
+      loadOrderItems();
+      updateCartCount();
+      setupEventListeners();
+      autoFillUserData();
+    }
+
+    function setupEventListeners() {
+      document.getElementById('orderForm').addEventListener('submit', handleOrderSubmit);
+    }
+
+    function checkAuthStatus() {
+      const user = localStorage.getItem('user');
+      const userMenu = document.getElementById('user-menu');
+      const authLink = document.getElementById('auth-link');
+      const userName = document.getElementById('user-name');
+      
+      if (user) {
+        const userData = JSON.parse(user);
+        userMenu.style.display = 'flex';
+        authLink.style.display = 'none';
+        userName.textContent = userData.first_name || userData.username || 'User';
+      } else {
+        userMenu.style.display = 'none';
+        authLink.style.display = 'block';
+        showAlert('Please login to place an order', 'error');
+        setTimeout(() => {
+          window.location.href = 'register.html';
+        }, 2000);
+        return;
+      }
+
+      document.getElementById('logout-link').addEventListener('click', async function(e) {
+        e.preventDefault();
+        try {
+          await fetch('http://localhost/ecommerce1_updated/backend/register.php?action=logout', {
+            method: 'POST',
+            credentials: 'include'
+          });
+        } catch (error) {
+          console.error('Logout error:', error);
+        } finally {
+          localStorage.removeItem('user');
+          localStorage.removeItem('isLoggedIn');
+          checkAuthStatus();
+          window.location.href = 'index.html';
+        }
+      });
+    }
+
+    function selectPayment(method) {
+      const options = document.querySelectorAll('.payment-option');
+      options.forEach(option => {
+        option.classList.remove('selected');
+        const radio = option.querySelector('input[type="radio"]');
+        if (radio.value === method) {
+          radio.checked = true;
+          option.classList.add('selected');
+        }
+      });
+    }
+
+    async function loadOrderItems() {
+      const loading = document.getElementById('order-loading');
+      const container = document.getElementById('cart-items-container');
+      const orderTotal = document.getElementById('order-total');
+      
+      loading.style.display = 'block';
+      container.innerHTML = '';
+      orderTotal.style.display = 'none';
+
+      try {
+        const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_cart`, {
+          credentials: 'include'
+        });
+
+        if (response.status === 401) {
+          loading.style.display = 'none';
+          container.innerHTML = `
+            <div class="empty-cart">
+              <i class="fas fa-shopping-cart"></i>
+              <h3>Please login to view your cart</h3>
+              <p>You need to be logged in to place an order.</p>
+              <button onclick="window.location.href='register.html'" 
+                      style="background:#4CAF50;color:white;border:none;padding:10px 20px;border-radius:5px;margin-top:10px;cursor:pointer;">
+                Login / Register
+              </button>
+            </div>
+          `;
+          document.getElementById('submitOrder').disabled = true;
+          return;
+        }
+
+        const data = await response.json();
+        loading.style.display = 'none';
+
+        let cartItems = [];
+        if (data.cart_items) cartItems = data.cart_items;
+        else if (data.items) cartItems = data.items;
+        else if (Array.isArray(data)) cartItems = data;
+
+        currentCartItems = cartItems;
+
+        if (cartItems && cartItems.length > 0) {
+          await loadProductStockData();
+          displayOrderItems(cartItems);
+          updateOrderTotal(cartItems);
+          orderTotal.style.display = 'block';
+          document.getElementById('submitOrder').disabled = false;
+        } else {
+          container.innerHTML = `
+            <div class="empty-cart">
+              <i class="fas fa-shopping-cart"></i>
+              <h3>Your cart is empty</h3>
+              <p>Add some products to your cart before placing an order.</p>
+              <button onclick="window.location.href='products.html'" 
+                      style="background:#4CAF50;color:white;border:none;padding:10px 20px;border-radius:5px;margin-top:10px;cursor:pointer;">
+                Continue Shopping
+              </button>
+            </div>
+          `;
+          document.getElementById('submitOrder').disabled = true;
+        }
+      } catch (error) {
+        console.error('Failed to load order items:', error);
+        loading.style.display = 'none';
+        container.innerHTML = `
+          <div class="empty-cart">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Failed to load cart</h3>
+            <p>Please try refreshing the page.</p>
+          </div>
+        `;
+        document.getElementById('submitOrder').disabled = true;
+      }
+    }
+
+    async function loadProductStockData() {
+      try {
+        const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_products`);
+        const data = await response.json();
+        if (data.success && data.products) {
+          data.products.forEach(product => {
+            productStockData[product.id] = product.stock_quantity || 0;
+          });
+        }
+      } catch (error) {
+        console.error('Failed to load product stock data:', error);
+      }
+    }
+
+    function displayOrderItems(cartItems) {
+      const container = document.getElementById('cart-items-container');
+      let html = '';
+      
+      cartItems.forEach(item => {
+        const productId = item.product_id || item.id;
+        const quantity = item.quantity || 1;
+        const price = parseFloat(item.price || 0);
+        const itemTotal = (price * quantity).toFixed(2);
+        const stockQuantity = productStockData[productId] || 0;
+        const exceedsStock = quantity > stockQuantity;
+        const maxStockReached = quantity >= stockQuantity;
+        
+        html += `
+          <div class="cart-item">
+            <div class="item-info">
+              <img src="${item.image_url || 'assets/images/placeholder.jpg'}" 
+                   alt="${item.name}" 
+                   onerror="this.src='assets/images/placeholder.jpg'">
+              <div class="item-details">
+                <h3>${item.name}</h3>
+                <div class="item-price">₹${price.toFixed(2)}</div>
+                <div class="quantity-controls">
+                  <button class="quantity-btn" onclick="updateQuantity(${productId}, ${quantity - 1})" ${quantity <= 1 ? 'disabled' : ''}>
+                    <i class="fas fa-minus"></i>
+                  </button>
+                  <span style="padding: 0 10px; font-weight: bold;">${quantity}</span>
+                  <button class="quantity-btn" onclick="updateQuantity(${productId}, ${quantity + 1})" ${maxStockReached ? 'disabled' : ''}>
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+                ${maxStockReached ? 
+                  `<div class="stock-warning">Maximum stock reached (${stockQuantity} available)</div>` : 
+                  ''}
+                ${exceedsStock ? 
+                  `<div class="stock-warning">Only ${stockQuantity} available in stock. Please update quantity.</div>` : 
+                  ''}
+              </div>
+            </div>
+            <div class="item-total">
+              ₹${itemTotal}
+            </div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    async function updateQuantity(productId, newQuantity) {
+      if (newQuantity < 1) {
+        await removeFromCart(productId);
+        return;
+      }
+
+      // Check stock limit before updating
+      const stockQuantity = productStockData[productId] || 0;
+      if (newQuantity > stockQuantity) {
+        showAlert(`Cannot add more than ${stockQuantity} items. Maximum stock reached.`, 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=update_cart`, {
+          method: 'POST', 
+          headers: {'Content-Type': 'application/json'},
+          credentials: 'include',
+          body: JSON.stringify({
+            product_id: productId, 
+            quantity: parseInt(newQuantity)
+          })
+        });
+        
+        const data = await response.json();
+        if (data.success) { 
+          showAlert('Cart updated successfully', 'success');
+          loadOrderItems(); 
+          updateCartCount(); 
+        } else {
+          showAlert(data.message || 'Failed to update quantity', 'error');
+        }
+      } catch (error) {
+        console.error('Update quantity error:', error);
+        showAlert('Failed to update quantity', 'error');
+      }
+    }
+
+    async function removeFromCart(productId) {
+      if (!confirm('Are you sure you want to remove this item from your cart?')) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=remove_from_cart`, {
+          method: 'POST', 
+          headers: {'Content-Type': 'application/json'},
+          credentials: 'include',
+          body: JSON.stringify({product_id: productId})
+        });
+        
+        const data = await response.json();
+        if (data.success) { 
+          showAlert('Item removed from cart', 'success');
+          loadOrderItems(); 
+          updateCartCount(); 
+        } else {
+          showAlert(data.message || 'Failed to remove item', 'error');
+        }
+      } catch (error) {
+        console.error('Remove from cart error:', error);
+        showAlert('Failed to remove item from cart', 'error');
+      }
+    }
+
+    function updateOrderTotal(cartItems) {
+      const subtotal = cartItems.reduce((total, item) => {
+        return total + (parseFloat(item.price || 0) * (item.quantity || 1));
+      }, 0);
+      
+      const shipping = 50.00;
+      const tax = subtotal * 0.05;
+      const total = subtotal + shipping + tax;
+      
+      document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+      document.getElementById('tax').textContent = tax.toFixed(2);
+      document.getElementById('total').textContent = total.toFixed(2);
+    }
+
+    function autoFillUserData() {
+      const user = localStorage.getItem('user');
+      if (user) {
+        const userData = JSON.parse(user);
+        const fullname = document.getElementById('fullname');
+        const email = document.getElementById('email');
+        
+        if (fullname && userData.first_name) {
+          fullname.value = `${userData.first_name} ${userData.last_name || ''}`.trim();
+        }
+        if (email && userData.email) {
+          email.value = userData.email;
+        }
+      }
+    }
+
+    async function handleOrderSubmit(e) {
+      e.preventDefault();
+      
+      const user = localStorage.getItem('user');
+      if (!user) {
+        showAlert('Please login to place an order', 'error');
+        setTimeout(() => {
+          window.location.href = 'register.html';
+        }, 1500);
+        return;
+      }
+
+      // Check if cart is empty
+      const container = document.getElementById('cart-items-container');
+      if (container.innerHTML.includes('empty-cart')) {
+        showAlert('Your cart is empty. Please add items before placing an order.', 'error');
+        return;
+      }
+
+      // Validate stock before proceeding
+      const stockValidation = await validateCartStock();
+      if (!stockValidation.valid) {
+        showAlert(`Cannot place order: ${stockValidation.message}`, 'error');
+        return;
+      }
+
+      const formData = new FormData(e.target);
+      const orderData = {
+        fullname: formData.get('fullname'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        address: formData.get('address'),
+        city: formData.get('city'),
+        pincode: formData.get('pincode'),
+        payment_method: formData.get('payment'),
+        notes: formData.get('notes')
+      };
+
+      if (!validateOrderForm(orderData)) {
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitOrder');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+      submitBtn.disabled = true;
+
+      try {
+        const cartResponse = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_cart`, {
+          credentials: 'include'
+        });
+        
+        if (cartResponse.status === 401) {
+          showAlert('Your session has expired. Please login again.', 'error');
+          localStorage.removeItem('user');
+          localStorage.removeItem('isLoggedIn');
+          setTimeout(() => {
+            window.location.href = 'register.html';
+          }, 1500);
+          return;
+        }
+
+        const cartData = await cartResponse.json();
+        let cartItems = [];
+        if (cartData.cart_items) cartItems = cartData.cart_items;
+        else if (cartData.items) cartItems = cartData.items;
+        else if (Array.isArray(cartData)) cartItems = cartData;
+
+        if (cartItems.length === 0) {
+          showAlert('Your cart is empty. Please add items before placing an order.', 'error');
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+          return;
+        }
+
+        // Final stock validation before submitting
+        const finalStockCheck = await validateCartStock();
+        if (!finalStockCheck.valid) {
+          showAlert(`Order cannot be placed: ${finalStockCheck.message}`, 'error');
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const response = await fetch('http://localhost/ecommerce1_updated/backend/api.php?action=create_order', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          credentials: 'include',
+          body: JSON.stringify(orderData)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showAlert(`Order placed successfully! Order #${result.order_number || result.order_id}`, 'success');
+          setTimeout(() => {
+            window.location.href = 'thankyou.html';
+          }, 2000);
+        } else {
+          showAlert(result.message || 'Failed to place order. Please try again.', 'error');
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+        }
+      } catch (error) {
+        console.error('Order submission error:', error);
+        showAlert('Failed to place order. Please try again.', 'error');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function validateCartStock() {
+      try {
+        // Get current cart
+        const cartResponse = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_cart`, {
+          credentials: 'include'
+        });
+        
+        if (cartResponse.status === 401) {
+          return { valid: false, message: 'Please login again' };
+        }
+
+        const cartData = await cartResponse.json();
+        let cartItems = [];
+        if (cartData.cart_items) cartItems = cartData.cart_items;
+        else if (cartData.items) cartItems = cartData.items;
+        else if (Array.isArray(cartData)) cartItems = cartData;
+
+        // Get current product stock
+        await loadProductStockData();
+
+        // Check each item
+        for (const item of cartItems) {
+          const productId = item.product_id || item.id;
+          const quantity = item.quantity || 1;
+          const stockQuantity = productStockData[productId] || 0;
+          
+          if (quantity > stockQuantity) {
+            return { 
+              valid: false, 
+              message: `"${item.name}" - only ${stockQuantity} available but ${quantity} in cart` 
+            };
+          }
+        }
+
+        return { valid: true, message: '' };
+      } catch (error) {
+        console.error('Stock validation error:', error);
+        return { valid: false, message: 'Failed to validate stock availability' };
+      }
+    }
+
+    function validateOrderForm(data) {
+      const required = ['fullname', 'email', 'phone', 'address', 'city', 'pincode'];
+      
+      for (const field of required) {
+        if (!data[field]?.trim()) {
+          showAlert(`Please fill in the ${field.replace('_', ' ')}`, 'error');
+          return false;
+        }
+      }
+
+      if (!isValidEmail(data.email)) {
+        showAlert('Please enter a valid email address', 'error');
+        return false;
+      }
+
+      if (!isValidPhone(data.phone)) {
+        showAlert('Please enter a valid 10-digit phone number', 'error');
+        return false;
+      }
+
+      return true;
+    }
+
+    function isValidEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
+
+    function isValidPhone(phone) {
+      const phoneRegex = /^[0-9]{10}$/;
+      return phoneRegex.test(phone.replace(/\D/g, ''));
+    }
+
+    async function updateCartCount() {
+      try {
+        const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_cart`, {
+          credentials: 'include'
+        });
+        
+        if (response.status === 401) {
+          document.getElementById('cart-count').textContent = '0';
+          return;
+        }
+
+        const data = await response.json();
+        const cartCount = document.getElementById('cart-count');
+        
+        if (cartCount) {
+          let totalItems = 0;
+          if (data.cart_items) {
+            totalItems = data.cart_items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+          } else if (data.items) {
+            totalItems = data.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+          } else if (Array.isArray(data)) {
+            totalItems = data.reduce((sum, item) => sum + (item.quantity || 0), 0);
+          }
+          
+          cartCount.textContent = totalItems;
+          cartCount.style.display = totalItems > 0 ? 'flex' : 'none';
+        }
+      } catch (error) {
+        console.error('Update cart count error:', error);
+        document.getElementById('cart-count').textContent = '0';
+      }
+    }
+
+    function showAlert(message, type) {
+      const alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = `alert alert-${type}`;
+      alert.style.display = 'block';
+      setTimeout(() => { alert.style.display = 'none'; }, 4000);
+    }
+  </script>
+</body>
+</html>

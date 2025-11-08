@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Contact Us – FreshCart</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f8f8f8;line-height:1.6}
+    header{background:linear-gradient(135deg,#4CAF50,#45a049);padding:1rem;position:sticky;top:0;z-index:1000}
+    .header-container{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;padding:0 20px}
+    .logo{font-size:2rem;color:#fff;font-weight:bold;text-shadow:2px2px4px rgba(0,0,0,0.3)}
+    .search-container{display:flex;align-items:center;gap:10px;flex:1;max-width:400px}
+    .search-container form{display:flex;width:100%;border-radius:25px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+    .search-container input{flex:1;padding:12px 20px;border:none;outline:none;font-size:16px}
+    .search-container button{background:#fff;border:none;padding:12px 15px;cursor:pointer;font-size:18px;color:#4CAF50}
+    .auth-section{display:flex;align-items:center;gap:15px}
+    .user-menu,.auth-link{display:none;align-items:center;gap:15px;color:white}
+    .user-name{display:flex;align-items:center;gap:5px}
+    .logout-link,.auth-link{color:white;text-decoration:none;padding:8px 15px;border-radius:20px;transition:background 0.3s;border:1px solid rgba(255,255,255,0.3)}
+    .logout-link:hover,.auth-link:hover{background:rgba(255,255,255,0.2)}
+    .cart-icon{color:#fff;font-size:1.5rem;position:relative;text-decoration:none;transition:transform 0.3s}
+    .cart-icon:hover{transform:scale(1.1)}
+    .cart-count{position:absolute;top:-8px;right:-8px;background:#ff4757;color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
+    nav{background:#fff;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+    nav ul{max-width:1200px;margin:auto;display:flex;list-style:none;flex-wrap:wrap}
+    nav li{flex:1;text-align:center}
+    nav a{display:block;padding:15px;text-decoration:none;color:#333;font-weight:500;transition:all .3s;border-bottom:3px solid transparent}
+    nav a:hover{background:#f0f0f0;border-bottom-color:#4CAF50}
+    .contact{max-width:800px;margin:40px auto;background:#fff;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1);overflow:hidden}
+    .contact-header{background:linear-gradient(135deg,#4CAF50,#45a049);color:#fff;padding:30px;text-align:center}
+    .contact-header h1{font-size:2.5rem}
+    .contact-body{padding:30px}
+    .alert{padding:12px;border-radius:8px;margin-bottom:20px;display:none}
+    .alert-success{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
+    .alert-error{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb}
+    .contact-form{display:flex;flex-direction:column;gap:15px}
+    .contact-form input,.contact-form textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+    .contact-form button{background:linear-gradient(135deg,#4CAF50,#45a049);color:#fff;border:none;padding:15px;border-radius:8px;font-size:16px;cursor:pointer;transition:all .3s}
+    .contact-form button:hover{transform:translateY(-2px)}
+    .success-message{text-align:center;padding:30px;background:#f8fff8;border-radius:10px;border:1px solid #c3e6cb;margin-bottom:20px;display:none}
+    .success-icon{font-size:3rem;color:#4CAF50;margin-bottom:15px}
+    @media(max-width:768px){nav ul{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo">🌿 FreshCart</div>
+      <div class="search-container">
+        <form id="searchForm">
+          <input type="text" id="searchInput" placeholder="Search for organic products...">
+          <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+      </div>
+      <div class="auth-section">
+        <div id="user-menu" class="user-menu">
+          <span class="user-name"><i class="fas fa-user-circle"></i> Welcome, <span id="user-name">User</span></span>
+          <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+        <a href="register.html" id="auth-link" class="auth-link"><i class="fas fa-user"></i> Login/Register</a>
+        <a href="cart.html" class="cart-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cart-count">0</span></a>
+      </div>
+    </div>
+  </header>
+  
+  <nav>
+    <ul>
+      <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+      <li><a href="products.html"><i class="fas fa-leaf"></i> Products</a></li>
+      <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+      <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+      <li><a href="about.html"><i class="fas fa-info-circle"></i> About</a></li>
+    </ul>
+  </nav>
+
+  <div class="contact">
+    <div class="contact-header"><h1>Contact Us</h1></div>
+    <div class="contact-body">
+      <div class="alert alert-success" id="contactSuccess"></div>
+      <div class="alert alert-error" id="contactError"></div>
+      
+      <div id="successMessage" class="success-message">
+        <div class="success-icon">✅</div>
+        <h2>Thank You for Your Message!</h2>
+        <p>We've received your message and will contact you soon.</p>
+        <p>Our team typically responds within 24 hours.</p>
+        <button onclick="showContactForm()" style="margin-top:15px;padding:10px 20px;background:#4CAF50;color:white;border:none;border-radius:5px;cursor:pointer">Send Another Message</button>
+      </div>
+      
+      <form class="contact-form" id="contactForm">
+        <input type="text" name="name" placeholder="Your Name" required>
+        <input type="email" name="email" placeholder="Your Email" required>
+        <textarea name="message" rows="5" placeholder="Your Message" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuthStatus();
+      updateCartCount();
+      document.getElementById('contactForm').addEventListener('submit', handleContactSubmit);
+      document.getElementById('logout-link').addEventListener('click', function(e) {
+        e.preventDefault();
+        localStorage.removeItem('user');
+        localStorage.removeItem('isLoggedIn');
+        checkAuthStatus();
+        window.location.href = 'index.html';
+      });
+    });
+
+    function checkAuthStatus() {
+      const user = localStorage.getItem('user');
+      const userMenu = document.getElementById('user-menu');
+      const authLink = document.getElementById('auth-link');
+      const userName = document.getElementById('user-name');
+      
+      if (user) {
+        const userData = JSON.parse(user);
+        userMenu.style.display = 'flex';
+        authLink.style.display = 'none';
+        userName.textContent = userData.first_name || userData.username || 'User';
+      } else {
+        userMenu.style.display = 'none';
+        authLink.style.display = 'block';
+      }
+    }
+    
+    async function updateCartCount() {
+      try {
+        const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_cart`);
+        const data = await response.json();
+        const cartCount = document.getElementById('cart-count');
+        if (cartCount && data.cart_items) {
+          const totalItems = data.cart_items.reduce((sum, item) => sum + item.quantity, 0);
+          cartCount.textContent = totalItems;
+        }
+      } catch (error) {
+        console.error('Update cart count error:', error);
+      }
+    }
+    
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const name = formData.get('name');
+      const email = formData.get('email');
+      const message = formData.get('message');
+      
+      if (!name || !email || !message) {
+        showAlert('Please fill in all fields', 'error');
+        return;
+      }
+      
+      if (!isValidEmail(email)) {
+        showAlert('Please enter a valid email address', 'error');
+        return;
+      }
+      
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+      submitBtn.disabled = true;
+      
+      setTimeout(() => {
+        console.log('Contact form submitted:', { name, email, message });
+        showSuccessMessage();
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }, 1500);
+    }
+    
+    function showSuccessMessage() {
+      document.getElementById('contactForm').style.display = 'none';
+      document.getElementById('successMessage').style.display = 'block';
+      document.getElementById('successMessage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    
+    function showContactForm() {
+      document.getElementById('successMessage').style.display = 'none';
+      document.getElementById('contactForm').style.display = 'flex';
+      document.getElementById('contactForm').reset();
+      document.getElementById('contactForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    
+    function isValidEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
+    
+    function showAlert(message, type) {
+      const alertBox = document.getElementById(`contact${type === 'error' ? 'Error' : 'Success'}`);
+      alertBox.textContent = message;
+      alertBox.className = `alert alert-${type}`;
+      alertBox.style.display = 'block';
+      setTimeout(() => { alertBox.style.display = 'none'; }, 5000);
+    }
+  </script>
+</body>
+</html>

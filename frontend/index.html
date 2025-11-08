@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshCart - Organic E-Commerce</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}body{font-family:Arial,sans-serif;background:#f8f8f8;line-height:1.6;}
+        header{background:linear-gradient(135deg,#4CAF50,#45a049);padding:1rem 0;box-shadow:0 2px 10px rgba(0,0,0,0.1);position:sticky;top:0;z-index:1000;}
+        .header-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 20px;flex-wrap:wrap;gap:15px;}
+        .logo{font-size:2rem;font-weight:bold;color:white;text-shadow:2px 2px 4px rgba(0,0,0,0.3);}
+        .search-container{display:flex;align-items:center;gap:10px;flex:1;max-width:400px;}
+        .search-container form{display:flex;width:100%;border-radius:25px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+        .search-container input{flex:1;padding:12px 20px;border:none;outline:none;font-size:16px;}
+        .search-container button{background:#fff;border:none;padding:12px 15px;cursor:pointer;font-size:18px;color:#4CAF50;}
+        .auth-section{display:flex;align-items:center;gap:15px;}
+        .user-menu{display:none;align-items:center;gap:15px;color:white;}
+        .user-name{display:flex;align-items:center;gap:5px;}
+        .logout-link{color:white;text-decoration:none;padding:8px 15px;border-radius:20px;transition:background 0.3s;border:1px solid rgba(255,255,255,0.3);}
+        .logout-link:hover{background:rgba(255,255,255,0.2);}
+        .auth-link{color:white;text-decoration:none;padding:8px 15px;border-radius:20px;transition:background 0.3s;border:1px solid rgba(255,255,255,0.3);}
+        .auth-link:hover{background:rgba(255,255,255,0.2);}
+        .cart-icon{position:relative;color:white;font-size:1.5rem;text-decoration:none;transition:transform 0.3s;}
+        .cart-icon:hover{transform:scale(1.1);}
+        .cart-count{position:absolute;top:-8px;right:-8px;background:#ff4757;color:white;border-radius:50%;width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:bold;}
+        nav{background:white;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+        nav ul{max-width:1200px;margin:0 auto;display:flex;list-style:none;padding:0;flex-wrap:wrap;}
+        nav ul li{flex:1;text-align:center;}
+        nav ul li a{display:block;padding:15px 20px;text-decoration:none;color:#333;font-weight:500;transition:all 0.3s;border-bottom:3px solid transparent;}
+        nav ul li a:hover{background:#f0f0f0;border-bottom-color:#4CAF50;}
+        .hero{background:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5)),url('assets/images/vegetables_backgroun.jpg') center/cover;color:white;text-align:center;padding:100px 20px;animation:fadeIn 1s ease-in;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+        .hero h1{font-size:3rem;margin-bottom:1rem;text-shadow:2px 2px 4px rgba(0,0,0,0.5);}
+        .hero p{font-size:1.3rem;margin-bottom:2rem;}
+        .cta-button{background:linear-gradient(135deg,#4CAF50,#45a049);color:white;padding:15px 40px;border:none;border-radius:30px;font-size:18px;cursor:pointer;transition:all 0.3s;text-decoration:none;display:inline-block;box-shadow:0 4px 15px rgba(76,175,80,0.3);}
+        .cta-button:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(76,175,80,0.4);}
+        .categories{max-width:1200px;margin:60px auto;padding:0 20px;}
+        .categories h2{text-align:center;font-size:2.5rem;margin-bottom:3rem;color:#333;}
+        .category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px;}
+        .category-card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,0.1);transition:all 0.3s;cursor:pointer;}
+        .category-card:hover{transform:translateY(-10px);box-shadow:0 10px 30px rgba(0,0,0,0.15);}
+        .category-card img{width:100%;height:250px;object-fit:cover;}
+        .category-info{padding:20px;}
+        .category-info h3{font-size:1.5rem;margin-bottom:10px;color:#333;}
+        .category-info p{color:#666;line-height:1.6;}
+        .developer-section{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;padding:80px 20px;text-align:center;margin-top:60px;}
+        .developer-container{max-width:900px;margin:0 auto;}
+        .developer-section h2{font-size:2.5rem;margin-bottom:20px;text-shadow:2px 2px 4px rgba(0,0,0,0.3);}
+        .developer-content{display:flex;align-items:center;justify-content:center;gap:40px;margin-top:40px;flex-wrap:wrap;}
+        .developer-image{position:relative;}
+        .developer-image img{width:200px;height:200px;border-radius:50%;border:5px solid white;box-shadow:0 10px 30px rgba(0,0,0,0.3);object-fit:cover;}
+        .developer-image::before{content:'';position:absolute;top:-10px;left:-10px;right:-10px;bottom:-10px;border-radius:50%;background:linear-gradient(45deg,#667eea,#764ba2,#667eea);z-index:-1;animation:rotate 3s linear infinite;}
+        @keyframes rotate{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+        .developer-info{text-align:left;max-width:500px;}
+        .developer-info h3{font-size:2rem;margin-bottom:15px;}
+        .developer-info p{font-size:1.1rem;line-height:1.8;margin-bottom:20px;}
+        .developer-skills{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;}
+        .skill-badge{background:rgba(255,255,255,0.2);padding:8px 15px;border-radius:20px;font-size:14px;border:1px solid rgba(255,255,255,0.3);}
+        footer{background:#333;color:white;text-align:center;padding:30px 20px;margin-top:60px;}
+        footer p{margin:5px 0;}
+        @media(max-width:768px){.header-container{justify-content:center;}.search-container{order:3;width:100%;max-width:100%;margin:10px 0 0 0;}.hero h1{font-size:2rem;}.category-grid{grid-template-columns:1fr;}.developer-content{flex-direction:column;}.developer-info{text-align:center;}nav ul{flex-direction:column;}nav ul li{border-bottom:1px solid #e0e0e0;}}
+    </style>
+</head>
+<body>
+    <!-- FIXED HEADER -->
+    <header>
+        <div class="header-container">
+            <!-- Logo -->
+            <div class="logo">🌿 FreshCart</div>
+            
+            <!-- Search -->
+            <div class="search-container">
+                <form id="searchForm" onsubmit="return false;">
+                    <input type="text" id="searchInput" placeholder="Search for organic products...">
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </form>
+            </div>
+
+            <!-- Auth + Cart -->
+            <div class="auth-section">
+                <!-- User Menu (shown when logged in) -->
+                <div id="user-menu" class="user-menu" style="display: none;">
+                    <span class="user-name">
+                        <i class="fas fa-user-circle"></i>
+                        Welcome, <span id="user-name">User</span>
+                    </span>
+                    <a href="#" id="logout-link" class="logout-link">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+
+                <!-- Auth Link (shown when not logged in) -->
+                <a href="register.html" id="auth-link" class="auth-link">
+                    <i class="fas fa-user"></i> Login/Register
+                </a>
+
+                <!-- Cart -->
+                <a href="cart.html" class="cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="products.html"><i class="fas fa-leaf"></i> Products</a></li>
+            <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+            <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+            <li><a href="about.html"><i class="fas fa-info-circle"></i> About</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-background">
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="hero-content">
+            <h1>Welcome to Organic Shopping</h1>
+            <p class="hero-subtitle">🌱 Healthy Eating, the Organic Way</p>
+            <p class="hero-description">Get the best Organic Vegetables, Fruits, Nuts & More</p>
+            <a href="products.html" class="cta-button">
+                <i class="fas fa-shopping-bag"></i> Shop Now
+            </a>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories">
+        <h2>🛒 Welcome to Organic FreshCart</h2>
+        
+        <div class="category-grid">
+            <div class="category-card">
+                <img src="assets/images/vegetables png.png" alt="Vegetables">
+                <div class="category-info">
+                    <h3>🥬 Vegetables</h3>
+                    <p>Fresh and organic vegetables sourced directly from local farms.</p>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <img src="assets/images/fruits background.jpg" alt="Fruits">
+                <div class="category-info">
+                    <h3>🍎 Fruits</h3>
+                    <p>Seasonal fresh fruits packed with natural nutrients and flavors.</p>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <img src="assets/images/dry foods png.png" alt="Dry Foods">
+                <div class="category-info">
+                    <h3>🥜 Dry Foods Products</h3>
+                    <p>Healthy Dry Fruit Snacks Nuts Seeds items for your daily nutrition.</p>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <img src="assets/images/millets png.png" alt="Rice & Grains">
+                <div class="category-info">
+                    <h3>🌾 Rice & Grains</h3>
+                    <p>Premium quality millets and grains for a healthy lifestyle.</p>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <img src="assets/images/Gym Protein.jpg" alt="Protein Powder">
+                <div class="category-info">
+                    <h3>💪 Protein Powder</h3>
+                    <p>Gym organic healthy protein powder for your fitness goals.</p>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <img src="assets/images/Organic dairy product pg.jpg" alt="Dairy Products">
+                <div class="category-info">
+                    <h3>🥛 Dairy Products</h3>
+                    <p>Organic dairy products items from trusted local sources.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Developer Portfolio Section -->
+    <section class="developer-section">
+        <div class="developer-container">
+            <h2>👨‍💻 Meet the Developer</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 30px;">Building the future of organic e-commerce</p>
+            
+            <div class="developer-content">
+                <div class="developer-image">
+                    <img src="assets/images/Hemanath.jpg" alt="Developer - Hemanath">
+                </div>
+                
+                <div class="developer-info">
+                    <h3>Hemanath S</h3>
+                    <p>
+                        I'm a passionate designer/developer focused on building beautiful interfaces 
+                        and user experiences for organic food e-commerce platforms. With expertise in 
+                        full-stack development, I create seamless shopping experiences that connect 
+                        farmers with health-conscious consumers.
+                    </p>
+                    
+                    <div class="developer-skills">
+                        <span class="skill-badge">🎨 UI/UX Design</span>
+                        <span class="skill-badge">💻 Full Stack</span>
+                        <span class="skill-badge">🛒 E-Commerce</span>
+                        <span class="skill-badge">🚀 PHP & MySQL</span>
+                        <span class="skill-badge">⚡ JavaScript</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 FreshCart - Organic Store. All rights reserved.</p>
+        <p>🌱 Healthy Eating, the Organic Way</p>
+        <p>Developed with ❤️ by Hemanath</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="assets/js/config.js"></script>
+    <script>
+        // Auth status check for homepage
+        document.addEventListener('DOMContentLoaded', function() {
+            function checkAuthStatus() {
+                const user = localStorage.getItem('user');
+                const userMenu = document.getElementById('user-menu');
+                const authLink = document.getElementById('auth-link');
+                const userName = document.getElementById('user-name');
+                
+                if (user) {
+                    // User is logged in
+                    const userData = JSON.parse(user);
+                    if (userMenu) userMenu.style.display = 'flex';
+                    if (authLink) authLink.style.display = 'none';
+                    if (userName) userName.textContent = userData.first_name || userData.username || 'User';
+                } else {
+                    // User is not logged in
+                    if (userMenu) userMenu.style.display = 'none';
+                    if (authLink) authLink.style.display = 'block';
+                }
+            }
+            
+            // Logout functionality
+            const logoutLink = document.getElementById('logout-link');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('isLoggedIn');
+                    checkAuthStatus();
+                    window.location.href = 'index.html';
+                });
+            }
+            
+            // Check auth status on page load
+            checkAuthStatus();
+            
+            // Listen for storage changes (when auth state changes on other tabs)
+            window.addEventListener('storage', checkAuthStatus);
+            
+            // Update cart count
+            updateCartCount();
+        });
+        
+        async function updateCartCount() {
+            try {
+                const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_cart`);
+                const data = await response.json();
+                const cartCount = document.getElementById('cart-count');
+                if (cartCount && data.cart_items) {
+                    const totalItems = data.cart_items.reduce((sum, item) => sum + item.quantity, 0);
+                    cartCount.textContent = totalItems;
+                }
+            } catch (error) {
+                console.error('Update cart count error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Products - FreshCart</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}body{font-family:Arial,sans-serif;background:#f8f8f8;line-height:1.6;}
+        header{background:linear-gradient(135deg,#4CAF50,#45a049);padding:1rem 0;box-shadow:0 2px 10px rgba(0,0,0,0.1);position:sticky;top:0;z-index:1000;}
+        .header-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 20px;flex-wrap:wrap;gap:15px;}
+        .logo{font-size:2rem;font-weight:bold;color:white;text-shadow:2px 2px 4px rgba(0,0,0,0.3);}
+        .search-container{display:flex;align-items:center;gap:10px;flex:1;max-width:400px;}
+        .search-container form{display:flex;width:100%;border-radius:25px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+        .search-container input{flex:1;padding:12px 20px;border:none;outline:none;font-size:16px;}
+        .search-container button{background:#fff;border:none;padding:12px 15px;cursor:pointer;font-size:18px;color:#4CAF50;}
+        .auth-section{display:flex;align-items:center;gap:15px;}
+        .user-menu{display:none;align-items:center;gap:15px;color:white;}
+        .user-name{display:flex;align-items:center;gap:5px;}
+        .logout-link{color:white;text-decoration:none;padding:8px 15px;border-radius:20px;transition:background 0.3s;border:1px solid rgba(255,255,255,0.3);}
+        .logout-link:hover{background:rgba(255,255,255,0.2);}
+        .auth-link{color:white;text-decoration:none;padding:8px 15px;border-radius:20px;transition:background 0.3s;border:1px solid rgba(255,255,255,0.3);}
+        .auth-link:hover{background:rgba(255,255,255,0.2);}
+        .cart-icon{position:relative;color:white;font-size:1.5rem;text-decoration:none;transition:transform 0.3s;}
+        .cart-icon:hover{transform:scale(1.1);}
+        .cart-count{position:absolute;top:-8px;right:-8px;background:#ff4757;color:white;border-radius:50%;width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:bold;}
+        nav{background:white;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+        nav ul{max-width:1200px;margin:0 auto;display:flex;list-style:none;padding:0;flex-wrap:wrap;}
+        nav ul li{flex:1;text-align:center;}
+        nav ul li a{display:block;padding:15px 20px;text-decoration:none;color:#333;font-weight:500;transition:all 0.3s;border-bottom:3px solid transparent;}
+        nav ul li a:hover{background:#f0f0f0;border-bottom-color:#4CAF50;}
+        .products{max-width:1200px;margin:40px auto;padding:0 20px;}
+        .products h2{text-align:center;font-size:2.5rem;margin-bottom:40px;color:#333;}
+        .filter-bar{background:#fff;padding:20px;border-radius:10px;margin-bottom:30px;display:flex;gap:15px;flex-wrap:wrap;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+        .filter-bar select{padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;}
+        .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px;}
+        .product-card{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,0.1);transition:all 0.3s;}
+        .product-card:hover{transform:translateY(-10px);box-shadow:0 10px 30px rgba(0,0,0,0.15);}
+        .product-card img{width:100%;height:220px;object-fit:cover;max-width:400px;margin:0 auto;display:block;}
+        .product-info{padding:20px;}
+        .product-info h3{font-size:1.3rem;margin-bottom:10px;color:#333;}
+        .product-info .price{font-size:1.5rem;color:#4CAF50;font-weight:bold;margin-bottom:15px;}
+        .product-info .stock{font-size:0.9rem;color:#666;margin-bottom:10px;}
+        .product-info .category{font-size:0.85rem;color:#999;margin-bottom:10px;}
+        .add-to-cart{width:100%;background:linear-gradient(135deg,#4CAF50,#45a049);color:#fff;border:none;padding:14px 20px;border-radius:8px;cursor:pointer;font-size:16px;font-weight:600;transition:all 0.3s;}
+        .add-to-cart:hover{background:#45a049;transform:translateY(-2px);}
+        .add-to-cart:disabled{background:#ccc;cursor:not-allowed;}
+        .add-to-cart.added{background:#28a745;}
+        .loading{text-align:center;padding:60px;color:#666;}
+        .loading i{font-size:3rem;margin-bottom:20px;animation:spin 1s linear infinite;}
+        @keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+        .no-products{text-align:center;padding:60px;color:#666;}
+        .no-products i{font-size:3rem;margin-bottom:20px;}
+        .alert{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:8px;z-index:9999;max-width:500px;display:none;}
+        .alert-success{background:#d4edda;color:#155724;border:1px solid #c3e6cb;}
+        .alert-error{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;}
+        .stock-warning{color:#dc3545;font-size:0.8rem;margin-top:5px;display:none;}
+        @media(max-width:768px){.header-container{justify-content:center;}.search-container{order:3;width:100%;max-width:100%;margin:10px 0 0 0;}nav ul{flex-direction:column;}nav ul li{border-bottom:1px solid #e0e0e0;}.product-grid{grid-template-columns:1fr;}.filter-bar{flex-direction:column;align-items:stretch;}.product-card img{height:200px;}}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">🌿 FreshCart</div>
+            <div class="search-container">
+                <form id="searchForm">
+                    <input type="text" id="searchInput" placeholder="Search for organic products...">
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </form>
+            </div>
+            <div class="auth-section">
+                <div id="user-menu" class="user-menu" style="display: none;">
+                    <span class="user-name"><i class="fas fa-user-circle"></i> Welcome, <span id="user-name">User</span></span>
+                    <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+                <a href="register.html" id="auth-link" class="auth-link"><i class="fas fa-user"></i> Login/Register</a>
+                <a href="cart.html" class="cart-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cart-count">0</span></a>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="products.html"><i class="fas fa-leaf"></i> Products</a></li>
+            <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+            <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+            <li><a href="about.html"><i class="fas fa-info-circle"></i> About</a></li>
+        </ul>
+    </nav>
+
+    <div id="alert" class="alert" style="display: none;"></div>
+
+    <section class="products">
+        <h2>🛒 All Products</h2>
+        <div class="filter-bar">
+            <label>Category:</label>
+            <select id="categoryFilter"><option value="">All Categories</option></select>
+            <label>Sort:</label>
+            <select id="sortFilter">
+                <option value="name">Price</option>
+                <option value="price">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+            </select>
+            <button onclick="clearFilters()" style="padding:10px 15px;background:#6c757d;color:white;border:none;border-radius:8px;cursor:pointer;">Clear Filters</button>
+        </div>
+        <div id="loading" class="loading"><i class="fas fa-spinner"></i><p>Loading products...</p></div>
+        <div id="product-grid" class="product-grid"></div>
+        <div id="no-products" class="no-products" style="display:none;">
+            <i class="fas fa-box-open"></i>
+            <h3>No products found</h3>
+            <p>Try adjusting your filters or search terms</p>
+        </div>
+    </section>
+
+    <script src="assets/js/config.js"></script>
+    <script>
+    let currentProducts = [];
+    let cartItems = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initializePage();
+    });
+
+    function initializePage() {
+        checkAuthStatus();
+        loadCategories();
+        loadProducts();
+        updateCartCount();
+        setupEventListeners();
+    }
+
+    function setupEventListeners() {
+        document.getElementById('categoryFilter').addEventListener('change', loadProducts);
+        document.getElementById('sortFilter').addEventListener('change', loadProducts);
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const query = document.getElementById('searchInput').value.trim();
+            if (query) {
+                const filteredProducts = currentProducts.filter(product => 
+                    product.name.toLowerCase().includes(query.toLowerCase()) ||
+                    product.description.toLowerCase().includes(query.toLowerCase())
+                );
+                displayProducts(filteredProducts);
+            } else {
+                loadProducts();
+            }
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchQuery = urlParams.get('search');
+        if (searchQuery) {
+            document.getElementById('searchInput').value = searchQuery;
+        }
+    }
+
+    function checkAuthStatus() {
+        const user = localStorage.getItem('user');
+        const userMenu = document.getElementById('user-menu');
+        const authLink = document.getElementById('auth-link');
+        const userName = document.getElementById('user-name');
+        
+        if (user) {
+            const userData = JSON.parse(user);
+            userMenu.style.display = 'flex';
+            authLink.style.display = 'none';
+            userName.textContent = userData.first_name || userData.username || 'User';
+        } else {
+            userMenu.style.display = 'none';
+            authLink.style.display = 'block';
+        }
+
+        document.getElementById('logout-link').addEventListener('click', async function(e) {
+            e.preventDefault();
+            try {
+                await fetch('http://localhost/ecommerce1_updated/backend/register.php?action=logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+            } catch (error) {
+                console.error('Logout error:', error);
+            } finally {
+                localStorage.removeItem('user');
+                localStorage.removeItem('isLoggedIn');
+                checkAuthStatus();
+                window.location.href = 'index.html';
+            }
+        });
+    }
+
+    async function loadCategories() {
+        try {
+            const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_categories`);
+            const data = await response.json();
+            if (data.success && data.categories) {
+                const select = document.getElementById('categoryFilter');
+                select.innerHTML = '<option value="">All Categories</option>';
+                data.categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = cat.category_name;
+                    select.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Failed to load categories:', error);
+        }
+    }
+
+    async function loadProducts() {
+        const loading = document.getElementById('loading');
+        const grid = document.getElementById('product-grid');
+        const noProducts = document.getElementById('no-products');
+        
+        loading.style.display = 'block';
+        grid.innerHTML = '';
+        noProducts.style.display = 'none';
+
+        try {
+            const categoryId = document.getElementById('categoryFilter').value;
+            const sortBy = document.getElementById('sortFilter').value;
+            
+            let url = `${window.APP_CONFIG.API_BASE_URL}?action=get_products`;
+            if (categoryId) url += `&category_id=${categoryId}`;
+            if (sortBy === 'price') url += `&sort_by=price&sort_order=ASC`;
+            if (sortBy === 'price_desc') url += `&sort_by=price&sort_order=DESC`;
+
+            const response = await fetch(url);
+            const data = await response.json();
+            loading.style.display = 'none';
+
+            if (data.success && data.products && data.products.length > 0) {
+                currentProducts = data.products;
+                await loadCartForStockCheck();
+                displayProducts(currentProducts);
+            } else {
+                showNoProducts();
+            }
+        } catch (error) {
+            console.error('Failed to load products:', error);
+            loading.style.display = 'none';
+            showNoProducts();
+        }
+    }
+
+    async function loadCartForStockCheck() {
+        try {
+            const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_cart`, {
+                credentials: 'include'
+            });
+            
+            if (response.status === 401) {
+                cartItems = [];
+                return;
+            }
+
+            const data = await response.json();
+            if (data.cart_items) {
+                cartItems = data.cart_items;
+            } else if (data.items) {
+                cartItems = data.items;
+            } else if (Array.isArray(data)) {
+                cartItems = data;
+            }
+        } catch (error) {
+            console.error('Failed to load cart for stock check:', error);
+            cartItems = [];
+        }
+    }
+
+    function displayProducts(products) {
+        const grid = document.getElementById('product-grid');
+        const noProducts = document.getElementById('no-products');
+        
+        if (products.length === 0) {
+            showNoProducts();
+            return;
+        }
+
+        noProducts.style.display = 'none';
+        
+        grid.innerHTML = products.map(product => {
+            const isOutOfStock = (product.stock_quantity || 0) <= 0;
+            const cartItem = cartItems.find(item => item.product_id == product.id);
+            const cartQuantity = cartItem ? cartItem.quantity : 0;
+            const canAddMore = cartQuantity < product.stock_quantity;
+            const maxStockReached = cartQuantity >= product.stock_quantity;
+            
+            return `
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="${product.image_url || 'assets/images/placeholder.jpg'}" 
+                             alt="${product.name}" 
+                             onerror="this.src='assets/images/placeholder.jpg'">
+                        ${isOutOfStock ? '<div style="position:absolute;top:10px;right:10px;background:#dc3545;color:white;padding:5px 10px;border-radius:5px;font-size:12px;">Out of Stock</div>' : ''}
+                    </div>
+                    <div class="product-info">
+                        <div class="category">${product.category_name || 'General'}</div>
+                        <h3>${product.name}</h3>
+                        <p class="product-description" style="color:#666;margin-bottom:15px;font-size:14px;">
+                            ${product.description || 'Fresh organic product'}
+                        </p>
+                        <div class="price">₹${parseFloat(product.price || 0).toFixed(2)}</div>
+                        <div class="stock ${isOutOfStock ? 'out-of-stock' : 'in-stock'}" 
+                             style="color: ${isOutOfStock ? '#dc3545' : '#28a745'}; margin-bottom: 15px;">
+                            ${isOutOfStock ? 'Out of Stock' : `In Stock (${product.stock_quantity})`}
+                        </div>
+                        ${maxStockReached && !isOutOfStock ? 
+                            '<div class="stock-warning" style="display:block;color:#dc3545;font-size:0.8rem;margin-bottom:10px;">Maximum stock reached in cart</div>' : ''}
+                        <button class="add-to-cart ${!canAddMore || isOutOfStock ? 'disabled' : ''}" 
+                                onclick="addToCart(${product.id}, ${product.stock_quantity}, this)"
+                                ${!canAddMore || isOutOfStock ? 'disabled' : ''}>
+                            <i class="fas fa-cart-plus"></i>
+                            ${isOutOfStock ? 'Out of Stock' : maxStockReached ? 'Max Stock Reached' : 'Add to Cart'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function showNoProducts() {
+        document.getElementById('product-grid').innerHTML = '';
+        document.getElementById('no-products').style.display = 'block';
+    }
+
+    function clearFilters() {
+        document.getElementById('categoryFilter').value = '';
+        document.getElementById('sortFilter').value = 'name';
+        document.getElementById('searchInput').value = '';
+        loadProducts();
+    }
+
+    async function addToCart(productId, stockQuantity, button) {
+        const user = localStorage.getItem('user');
+        if (!user) {
+            showAlert('Please login to add items to cart', 'error');
+            setTimeout(() => {
+                window.location.href = 'register.html';
+            }, 1500);
+            return;
+        }
+
+        // Check current cart quantity against stock
+        const cartItem = cartItems.find(item => item.product_id == productId);
+        const currentQuantity = cartItem ? cartItem.quantity : 0;
+        
+        if (currentQuantity >= stockQuantity) {
+            showAlert(`Cannot add more items. Maximum stock (${stockQuantity}) reached for this product.`, 'error');
+            return;
+        }
+
+        const originalHtml = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+        button.disabled = true;
+
+        try {
+            const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=add_to_cart`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'include',
+                body: JSON.stringify({product_id: productId, quantity: 1})
+            });
+
+            if (response.status === 401) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('isLoggedIn');
+                showAlert('Your session has expired. Please login again.', 'error');
+                setTimeout(() => {
+                    window.location.href = 'register.html';
+                }, 1500);
+                return;
+            }
+
+            const data = await response.json();
+            
+            if (data.success) {
+                button.innerHTML = '<i class="fas fa-check"></i> Added!';
+                button.classList.add('added');
+                showAlert('Product added to cart successfully!', 'success');
+                
+                // Update cart items and refresh display
+                await loadCartForStockCheck();
+                updateCartCount();
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHtml;
+                    button.classList.remove('added');
+                    // Re-check if we can still add more
+                    const cartItem = cartItems.find(item => item.product_id == productId);
+                    const newQuantity = cartItem ? cartItem.quantity : 0;
+                    if (newQuantity >= stockQuantity) {
+                        button.disabled = true;
+                        button.innerHTML = '<i class="fas fa-cart-plus"></i> Max Stock Reached';
+                    } else {
+                        button.disabled = false;
+                    }
+                }, 2000);
+            } else {
+                showAlert(data.message || 'Failed to add product to cart', 'error');
+                button.innerHTML = originalHtml;
+                button.disabled = false;
+            }
+        } catch (error) {
+            console.error('Add to cart error:', error);
+            showAlert('Failed to add product to cart. Please try again.', 'error');
+            button.innerHTML = originalHtml;
+            button.disabled = false;
+        }
+    }
+
+    async function updateCartCount() {
+        try {
+            const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_cart`, {
+                credentials: 'include'
+            });
+            
+            if (response.status === 401) {
+                document.getElementById('cart-count').textContent = '0';
+                return;
+            }
+
+            const data = await response.json();
+            const cartCount = document.getElementById('cart-count');
+            
+            if (cartCount) {
+                let totalItems = 0;
+                if (data.cart_items) {
+                    totalItems = data.cart_items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+                } else if (data.items) {
+                    totalItems = data.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+                } else if (Array.isArray(data)) {
+                    totalItems = data.reduce((sum, item) => sum + (item.quantity || 0), 0);
+                }
+                
+                cartCount.textContent = totalItems;
+                cartCount.style.display = totalItems > 0 ? 'flex' : 'none';
+            }
+        } catch (error) {
+            console.error('Update cart count error:', error);
+            document.getElementById('cart-count').textContent = '0';
+        }
+    }
+
+    function showAlert(message, type) {
+        const alert = document.getElementById('alert');
+        alert.textContent = message;
+        alert.className = `alert alert-${type}`;
+        alert.style.display = 'block';
+        
+        setTimeout(() => {
+            alert.style.display = 'none';
+        }, 3000);
+    }
+    </script>
+</body>
+</html>

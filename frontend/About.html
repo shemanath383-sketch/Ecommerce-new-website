@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - FreshCart</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f8f8f8;line-height:1.6}
+    header{background:linear-gradient(135deg,#4CAF50,#45a049);padding:1rem 0;box-shadow:0 2px 10px rgba(0,0,0,0.1);position:sticky;top:0;z-index:1000}
+    .header-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 20px;flex-wrap:wrap;gap:15px}
+    .logo{font-size:2rem;font-weight:bold;color:white;text-shadow:2px 2px 4px rgba(0,0,0,0.3)}
+    .search-container{display:flex;align-items:center;gap:10px;flex:1;max-width:400px}
+    .search-container form{display:flex;width:100%;border-radius:25px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+    .search-container input{flex:1;padding:12px 20px;border:none;outline:none;font-size:16px}
+    .search-container button{background:#fff;border:none;padding:12px 15px;cursor:pointer;font-size:18px;color:#4CAF50}
+    .auth-section{display:flex;align-items:center;gap:15px}
+    .user-menu{display:none;align-items:center;gap:15px;color:white}
+    .user-name{display:flex;align-items:center;gap:5px}
+    .logout-link,.auth-link{color:white;text-decoration:none;padding:8px 15px;border-radius:20px;transition:background 0.3s;border:1px solid rgba(255,255,255,0.3)}
+    .logout-link:hover,.auth-link:hover{background:rgba(255,255,255,0.2)}
+    .cart-icon{position:relative;color:white;font-size:1.5rem;text-decoration:none;transition:transform 0.3s}
+    .cart-icon:hover{transform:scale(1.1)}
+    .cart-count{position:absolute;top:-8px;right:-8px;background:#ff4757;color:white;border-radius:50%;width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+    nav{background:white;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+    nav ul{max-width:1200px;margin:0 auto;display:flex;list-style:none;padding:0;flex-wrap:wrap}
+    nav ul li{flex:1;text-align:center}
+    nav ul li a{display:block;padding:15px 20px;text-decoration:none;color:#333;font-weight:500;transition:all 0.3s;border-bottom:3px solid transparent}
+    nav ul li a:hover{background:#f0f0f0;border-bottom-color:#4CAF50}
+    .about{padding:60px 20px;text-align:center;background:#f9f9f9}
+    .about h2{font-size:32px;margin-bottom:20px;color:#198754;font-weight:700}
+    .about p{font-size:18px;line-height:1.8;max-width:800px;margin:auto;color:#555}
+    footer{background:#198754;color:white;padding:50px 20px;text-align:center;margin-top:40px}
+    footer h3{font-size:26px;margin-bottom:25px;font-weight:600}
+    .contact-info{display:flex;justify-content:center;gap:60px;flex-wrap:wrap}
+    .contact-info div{text-align:center;max-width:250px}
+    .contact-info i{font-size:35px;margin-bottom:10px;color:#ffd600}
+    .contact-info p{margin:5px 0;font-size:16px}
+    .small-img{margin-top:10px}
+    .small-img img{width:200px;height:auto;border-radius:50px;box-shadow:0 4px 8px rgba(0,0,0,0.2)}
+    @media(max-width:768px){.header-container{justify-content:center}.search-container{order:3;width:100%;max-width:100%;margin:10px 0 0 0}nav ul{flex-direction:column}nav ul li{border-bottom:1px solid #e0e0e0}.contact-info{flex-direction:column;gap:30px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+        <div class="logo">🌿 FreshCart</div>
+        <div class="search-container">
+            <form id="searchForm">
+                <input type="text" id="searchInput" placeholder="Search for organic products...">
+                <button type="submit"><i class="fas fa-search"></i></button>
+            </form>
+        </div>
+        <div class="auth-section">
+            <div id="user-menu" class="user-menu">
+                <span class="user-name"><i class="fas fa-user-circle"></i> Welcome, <span id="user-name">User</span></span>
+                <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+            <a href="register.html" id="auth-link" class="auth-link"><i class="fas fa-user"></i> Login/Register</a>
+            <a href="cart.html" class="cart-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cart-count">0</span></a>
+        </div>
+    </div>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+      <li><a href="products.html"><i class="fas fa-leaf"></i> Products</a></li>
+      <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+      <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+      <li><a href="about.html"><i class="fas fa-info-circle"></i> About</a></li>
+    </ul>
+  </nav>
+
+  <section class="about">
+    <h2>🌿 About Organic Foods</h2>
+    <div class="small-img">
+      <img src="assets/images/About.jpg" alt="Organic Foods">
+    </div>
+    <p>Organic foods are grown naturally without harmful chemicals or pesticides. They are rich in nutrients, safe for health, and eco-friendly. 🌱 Benefits include stronger immunity, improved digestion, and sustainable farming. Choosing organic means choosing a healthier lifestyle for you and our planet.</p>
+  </section>
+
+  <footer>
+    <h3>Contact Us</h3>
+    <div class="contact-info">
+      <div><i class="fas fa-map-marker-alt"></i><p>Ranipet District</p><p>Tamil Nadu, India</p></div>
+      <div><i class="fas fa-phone"></i><p>+91 98765 43210</p><p>+91 91234 56789</p></div>
+      <div><i class="fas fa-envelope"></i><p>Hemanath@gmail.com</p><p>support@organicfoods.com</p></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function checkAuthStatus() {
+            const user = localStorage.getItem('user');
+            const userMenu = document.getElementById('user-menu');
+            const authLink = document.getElementById('auth-link');
+            const userName = document.getElementById('user-name');
+            
+            if (user) {
+                const userData = JSON.parse(user);
+                userMenu.style.display = 'flex';
+                authLink.style.display = 'none';
+                userName.textContent = userData.first_name || userData.username || 'User';
+            } else {
+                userMenu.style.display = 'none';
+                authLink.style.display = 'block';
+            }
+        }
+        
+        document.getElementById('logout-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('user');
+            localStorage.removeItem('isLoggedIn');
+            checkAuthStatus();
+            window.location.href = 'index.html';
+        });
+        
+        checkAuthStatus();
+        updateCartCount();
+    });
+    
+    async function updateCartCount() {
+        try {
+            const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}?action=get_cart`);
+            const data = await response.json();
+            const cartCount = document.getElementById('cart-count');
+            if (cartCount && data.cart_items) {
+                const totalItems = data.cart_items.reduce((sum, item) => sum + item.quantity, 0);
+                cartCount.textContent = totalItems;
+            }
+        } catch (error) {
+            console.error('Update cart count error:', error);
+        }
+    }
+  </script>
+</body>
+</html>
